@@ -1,109 +1,208 @@
+"use client";
+
+import { useRef } from "react";
+import { useGSAP } from "@/hooks/useGSAP";
+import { gsap } from "gsap";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Github, Linkedin, Mail, MessageCircle } from "lucide-react";
-import FloatingElements from "@/components/FloatingElements";
+import { Download, ExternalLink, Github, Linkedin, Mail, MessageCircle, ArrowRight } from "lucide-react";
+import { TerminalHeroCard } from "@/components/TerminalCard";
+import { StatusBadge, SystemHealthBar } from "@/components/StatusIndicator";
+import { GridBackground } from "@/components/GridBackground";
 
 const Hero = () => {
-  return (
-    <section className="min-h-screen flex items-center justify-center px-4 py-20 bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-all duration-500 relative overflow-hidden">
-      <FloatingElements />
-      
-      {/* Enhanced animated background gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/30 dark:bg-blue-400/20 rounded-full blur-3xl animate-pulse-glow"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-500/30 dark:bg-purple-400/20 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-green-500/20 dark:bg-green-400/10 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: '4s' }}></div>
-        
-        {/* Additional floating orbs */}
-        <div className="absolute top-1/4 right-1/4 w-32 h-32 bg-yellow-500/20 dark:bg-yellow-400/10 rounded-full blur-2xl animate-float"></div>
-        <div className="absolute bottom-1/4 left-1/4 w-24 h-24 bg-pink-500/20 dark:bg-pink-400/10 rounded-full blur-2xl animate-drift"></div>
-      </div>
+  const heroRef = useRef<HTMLElement>(null);
+  const terminalRef = useRef<HTMLElement>(null);
 
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        <div className="mb-8">
-          <h1 className="text-5xl md:text-7xl font-bold text-gray-900 dark:text-white mb-4 animate-fade-in opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards] tracking-tight">
-            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 dark:from-blue-400 dark:via-purple-400 dark:to-green-400 bg-clip-text text-transparent animate-gradient-x">
-              Boulaoudja Mohamed
-            </span>
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-700 dark:text-gray-300 mb-6 animate-fade-in opacity-0 [animation-delay:0.4s] [animation-fill-mode:forwards]">
-            IT Specialist & Full-Stack Developer
-          </p>
-          <div className="flex flex-wrap justify-center gap-2 mb-8 animate-fade-in opacity-0 [animation-delay:0.6s] [animation-fill-mode:forwards]">
-            <Badge variant="secondary" className="bg-blue-600 text-white hover:bg-blue-700 hover:scale-105 transition-all duration-300 cursor-default shadow-lg hover:shadow-blue-500/25 animate-scale-in opacity-0 [animation-delay:0.8s] [animation-fill-mode:forwards]">
-              Web Development
-            </Badge>
-            <Badge variant="secondary" className="bg-green-600 text-white hover:bg-green-700 hover:scale-105 transition-all duration-300 cursor-default shadow-lg hover:shadow-green-500/25 animate-scale-in opacity-0 [animation-delay:0.9s] [animation-fill-mode:forwards]">
-              Mobile Apps
-            </Badge>
-            <Badge variant="secondary" className="bg-purple-600 text-white hover:bg-purple-700 hover:scale-105 transition-all duration-300 cursor-default shadow-lg hover:shadow-purple-500/25 animate-scale-in opacity-0 [animation-delay:1.0s] [animation-fill-mode:forwards]">
-              Desktop Apps
-            </Badge>
-            <Badge variant="secondary" className="bg-orange-600 text-white hover:bg-orange-700 hover:scale-105 transition-all duration-300 cursor-default shadow-lg hover:shadow-orange-500/25 animate-scale-in opacity-0 [animation-delay:1.1s] [animation-fill-mode:forwards]">
-              Network Security
-            </Badge>
+  useGSAP((ctx) => {
+    // Hero entrance animation
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+    tl.fromTo(
+      ctx.selector(".hero-title"),
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8 }
+    )
+    .fromTo(
+      ctx.selector(".hero-subtitle"),
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6 },
+      "-=0.4"
+    )
+    .fromTo(
+      ctx.selector(".hero-bio"),
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6 },
+      "-=0.3"
+    )
+    .fromTo(
+      ctx.selector(".hero-cta"),
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.1 },
+      "-=0.3"
+    )
+    .fromTo(
+      ctx.selector(".hero-social"),
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 },
+      "-=0.3"
+    )
+    .fromTo(
+      ctx.selector(".hero-terminal"),
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8 },
+      "-=0.6"
+    )
+    .fromTo(
+      ctx.selector(".hero-status"),
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5 },
+      "-=0.4"
+    );
+
+    // Subtle floating animation for terminal card
+    gsap.to(ctx.selector(".hero-terminal"), {
+      y: -8,
+      duration: 4,
+      ease: "power1.inOut",
+      yoyo: true,
+      repeat: -1,
+    });
+
+    // Scroll indicator animation
+    gsap.to(ctx.selector(".scroll-indicator"), {
+      y: 10,
+      duration: 1.5,
+      ease: "power1.inOut",
+      yoyo: true,
+      repeat: -1,
+    });
+  }, []);
+
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const downloadCV = () => {
+    const link = document.createElement("a");
+    link.href = "/cv.pdf";
+    link.download = "Boulaoudja_Mohamed_CV.pdf";
+    link.click();
+  };
+
+  return (
+    <section id="home" className="relative min-h-screen flex items-center justify-center px-4 py-20 overflow-hidden">
+      {/* Background layers */}
+      <GridBackground variant="hybrid" intensity="subtle" />
+
+      {/* Radial glow overlay */}
+      <div className="absolute inset-0 bg-radial-glow pointer-events-none" aria-hidden="true" />
+
+      <div className="section-container relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left side - Content */}
+          <div className="text-center lg:text-left">
+            {/* Status badges */}
+            <div className="hero-status flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-6">
+              <StatusBadge status="online" label="SYSTEMS OPERATIONAL" size="md" />
+              <span className="font-mono text-xs text-[rgb(var(--muted-foreground))] hidden sm:inline">
+                Last sync: <span id="last-sync" className="text-[rgb(var(--primary))]">Just now</span>
+              </span>
+            </div>
+
+            {/* Name/Title */}
+            <h1 className="hero-title text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight font-sans mb-4">
+              <span className="text-gradient-cyan">Boulaoudja Mohamed</span>
+            </h1>
+
+            <p className="hero-subtitle text-lg md:text-xl lg:text-2xl font-medium mb-6" style={{ color: "rgb(var(--primary))" }}>
+              IT Manager · Infrastructure & Security Lead · Full-Stack Engineer
+            </p>
+
+            {/* Bio */}
+            <p className="hero-bio text-[rgb(var(--muted-foreground))] text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+              4+ years leading multi-site IT infrastructure & ERP operations for 520+ employees.
+              Hands-on builder of scalable systems: networking, servers, databases, and custom applications.
+              Open to international relocation · On-site / hybrid / remote.
+            </p>
+
+            {/* CTAs */}
+            <div className="hero-cta flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-10">
+              <Button
+                onClick={() => scrollToSection("#projects")}
+                className="btn-primary group gap-2"
+              >
+                View Projects
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Button>
+              <Button
+                variant="outline"
+                onClick={downloadCV}
+                className="btn-secondary gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Download CV
+              </Button>
+            </div>
+
+            {/* Social links */}
+            <div className="hero-social flex items-center justify-center lg:justify-start gap-6">
+              <a
+                href="https://github.com/boulaoudja-mohamed"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] transition-colors duration-200 group"
+                aria-label="GitHub"
+              >
+                <Github className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/mohamed-boulaoudja-a74302185"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[rgb(var(--muted-foreground))] hover:text-blue-400 transition-colors duration-200 group"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              </a>
+              <a
+                href="mailto:boulaoudjamohamed@gmail.com"
+                className="text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--emerald))] transition-colors duration-200 group"
+                aria-label="Email"
+              >
+                <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              </a>
+              <a
+                href="https://wa.me/213675247393"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[rgb(var(--muted-foreground))] hover:text-green-400 transition-colors duration-200 group"
+                aria-label="WhatsApp"
+              >
+                <MessageCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              </a>
+            </div>
+          </div>
+
+          {/* Right side - Terminal Card + System Health */}
+          <div className="hero-terminal relative">
+            <TerminalHeroCard ref={terminalRef} />
+
+            {/* System health bar below terminal */}
+            <div className="hero-status mt-6">
+              <SystemHealthBar />
+            </div>
           </div>
         </div>
-        
-        <p className="text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed animate-fade-in opacity-0 [animation-delay:1.2s] [animation-fill-mode:forwards]">
-          Graduate with Bachelor's in Computer Science and Master's in Network Administration & Security. 
-          Passionate about creating innovative solutions and building impactful, efficient, and scalable systems.
-        </p>
-        
-        <div className="flex flex-wrap justify-center gap-4 mb-12 animate-fade-in opacity-0 [animation-delay:1.4s] [animation-fill-mode:forwards]">
-          <Button 
-            variant="default" 
-            size="lg" 
-            className="bg-blue-600 hover:bg-blue-700 text-white hover:scale-105 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 animate-glow-pulse"
-            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-          >
-            View My Work
-          </Button>
-          <Button 
-            variant="outline" 
-            size="lg" 
-            className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-400 dark:hover:border-gray-500 hover:scale-105 transition-all duration-300 hover:shadow-lg"
-            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-          >
-            Get In Touch
-          </Button>
-        </div>
-        
-        <div className="flex justify-center gap-6 animate-fade-in opacity-0 [animation-delay:1.6s] [animation-fill-mode:forwards]">
-          <a 
-            href="https://github.com/boulaoudja-mohamed" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all duration-300 hover:scale-110 hover:drop-shadow-lg hover:-translate-y-1 animate-bounce-gentle"
-            style={{ animationDelay: '1.8s' }}
-          >
-            <Github size={24} />
-          </a>
-          <a 
-            href="https://www.linkedin.com/in/mohamed-boulaoudja-a74302185" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-lg hover:-translate-y-1 animate-bounce-gentle"
-            style={{ animationDelay: '2.0s' }}
-          >
-            <Linkedin size={24} />
-          </a>
-          <a 
-            href="mailto:boulaoudjamohamd@gmail.com"
-            className="text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-lg hover:-translate-y-1 animate-bounce-gentle"
-            style={{ animationDelay: '2.2s' }}
-          >
-            <Mail size={24} />
-          </a>
-          <a 
-            href="https://wa.me/213675247393" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-500 transition-all duration-300 hover:scale-110 hover:drop-shadow-lg hover:-translate-y-1 animate-bounce-gentle"
-            style={{ animationDelay: '2.4s' }}
-          >
-            <MessageCircle size={24} />
-          </a>
+
+        {/* Scroll indicator */}
+        <div className="scroll-indicator absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[rgb(var(--muted-foreground))] hidden md:block">
+          <span className="font-mono text-xs tracking-wider">SCROLL</span>
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
         </div>
       </div>
     </section>

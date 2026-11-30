@@ -1,26 +1,32 @@
+import { useEffect } from "react";
+import { useLenis } from "@/hooks/useLenis";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Skills from "@/components/Skills";
+import Experience from "@/components/Experience";
+import TechnicalMatrix from "@/components/TechnicalMatrix";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-// import BackgroundAnimation from "@/components/BackgroundAnimation";
-import ThemeToggle from "@/components/ThemeToggle";
-import AnimatedIconsBackground from "@/components/AnimatedIconsBackground";
 
 const Index = () => {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    // Initialize Lenis on mount
+    return () => {
+      // Cleanup handled by useLenis hook
+    };
+  }, [lenis]);
+
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-500 relative">
-      <AnimatedIconsBackground />
-      <ThemeToggle />
+    <div className="min-h-screen bg-[rgb(var(--background))] text-[rgb(var(--foreground))] relative">
       <Navigation />
       <main>
         <div id="home">
           <Hero />
         </div>
-        <About />
-        <Skills />
+        <Experience />
+        <TechnicalMatrix />
         <Projects />
         <Contact />
       </main>
