@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, forwardRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { Terminal, Copy, Check, Download, ExternalLink } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useGSAP } from "@/hooks/useGSAP";
+import { Copy, Download } from "lucide-react";
 
 interface TerminalLine {
   text: string;
@@ -52,27 +50,22 @@ export function TerminalCard({
 }: TerminalCardProps) {
   const [displayLines, setDisplayLines] = useState<string[]>([]);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
-  const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
   const [showCursor, setShowCursor] = useState(true);
   const [completed, setCompleted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const cursorBlinkRef = useRef<number>();
 
-  useGSAP(() => {
+  useGSAP((ctx) => {
     if (!autoStart) return;
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top 85%",
-        once: true,
-        onEnter: () => startTyping(),
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [autoStart]);
+    ScrollTrigger.create({
+      trigger: containerRef.current,
+      start: "top 85%",
+      once: true,
+      onEnter: () => startTyping(),
+    });
+  }, { scope: containerRef });
 
   useEffect(() => {
     cursorBlinkRef.current = window.setInterval(() => {
@@ -87,11 +80,11 @@ export function TerminalCard({
   const startTyping = () => {
     if (isTyping || completed) return;
     setIsTyping(true);
-    typeNextLine();
+    typeNextLine(0);
   };
 
-  const typeNextLine = () => {
-    if (currentLineIndex >= lines.length) {
+  const typeNextLine = (lineIndex: number) => {
+    if (lineIndex >= lines.length) {
       setIsTyping(false);
       setCompleted(true);
       onComplete?.();
@@ -104,7 +97,8 @@ export function TerminalCard({
       return;
     }
 
-    const line = lines[currentLineIndex];
+    setCurrentLineIndex(lineIndex);
+    const line = lines[lineIndex];
     const text = line.text;
     const speed = line.speed || TYPE_SPEEDS[line.type || "output"];
     let charIndex = 0;
@@ -121,9 +115,7 @@ export function TerminalCard({
         charIndex++;
         setTimeout(typeChar, speed + Math.random() * 20);
       } else {
-        setCurrentLineIndex((prev) => prev + 1);
-        setCurrentCharIndex(0);
-        setTimeout(typeNextLine, line.delay || 400);
+        setTimeout(() => typeNextLine(lineIndex + 1), line.delay || 400);
       }
     };
 
@@ -133,7 +125,6 @@ export function TerminalCard({
   const reset = () => {
     setDisplayLines([]);
     setCurrentLineIndex(0);
-    setCurrentCharIndex(0);
     setCompleted(false);
   };
 
@@ -223,7 +214,7 @@ export function TerminalCard({
   );
 }
 
-export function TerminalHeroCard() {
+export const TerminalHeroCard = forwardRef<HTMLDivElement, {}>((props, ref) => {
   const terminalLines: TerminalLine[] = [
     { text: "Initializing systems...", type: "info", delay: 200 },
     { text: "Loading NOC dashboard v2.4.1", type: "command", speed: 20, delay: 300 },
@@ -251,12 +242,16 @@ export function TerminalHeroCard() {
   ];
 
   return (
-    <TerminalCard
-      title="noc.dashboard.status"
-      lines={terminalLines}
-      autoStart={true}
-      loop={false}
-      className="max-w-2xl mx-auto"
-    />
+    <div ref={ref}>
+      <TerminalCard
+        title="noc.dashboard.status"
+        lines={terminalLines}
+        autoStart={true}
+        loop={false}
+        className="max-w-2xl mx-auto"
+      />
+    </div>
   );
-}
+});
+
+TerminalHeroCard.displayName = "TerminalHeroCard";

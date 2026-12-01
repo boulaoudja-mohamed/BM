@@ -5,94 +5,20 @@ import { useGSAP } from "@/hooks/useGSAP";
 import { gsap } from "gsap";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Server, Database, Globe, Shield, Code, Smartphone, Cpu, HardDrive, Network, Terminal, Layers, Cloud, Lock } from "lucide-react";
+import { Server, Database, Globe, Shield, Code, Smartphone, Cpu, HardDrive, Network, Terminal, Layers, Cloud, Lock, Wifi, Cpu as CpuIcon } from "lucide-react";
 import { GridBackground } from "@/components/GridBackground";
-
-const categories = [
-  {
-    id: "networking-security",
-    title: "Networking & Security",
-    icon: Globe,
-    color: "rgb(var(--primary))",
-    bgColor: "rgba(56, 189, 248, 0.1)",
-    skills: [
-      { name: "Cisco CCNAv7 (Routing, Switching, Security)", level: 95, years: "3 courses" },
-      { name: "VLANs & Inter-VLAN Routing", level: 90 },
-      { name: "Site-to-Site VPN (IPsec, SSL)", level: 90 },
-      { name: "Network Segmentation & ACLs", level: 85 },
-      { name: "Fortinet Firewalls (FortiGate, FortiManager)", level: 90 },
-      { name: "Managed Switches (Cisco, HP)", level: 85 },
-      { name: "PRTG Network Monitoring", level: 85 },
-      { name: "Cybersecurity Fundamentals (Kali Linux)", level: 80 },
-      { name: "Intrusion Detection (Ajax, Teletakt)", level: 75 },
-      { name: "Biometric Access Control (ZKTeco)", level: 80 },
-    ],
-  },
-  {
-    id: "servers-linux-devops",
-    title: "Servers, Linux & DevOps",
-    icon: Server,
-    color: "rgb(var(--emerald))",
-    bgColor: "rgba(16, 185, 129, 0.1)",
-    skills: [
-      { name: "Windows Server (AD, DNS, DHCP, GPO)", level: 95 },
-      { name: "Active Directory & Group Policy", level: 90 },
-      { name: "VMware vSphere / ESXi Virtualization", level: 85 },
-      { name: "Linux Administration (Ubuntu Server)", level: 85 },
-      { name: "In-house Email System Administration", level: 80 },
-      { name: "Backup & Recovery Strategies", level: 85 },
-      { name: "PRTG Infrastructure Monitoring", level: 85 },
-      { name: "Docker Containerization", level: 75 },
-      { name: "Git Version Control & CI/CD Basics", level: 80 },
-      { name: "Bash / PowerShell Scripting", level: 80 },
-    ],
-  },
-  {
-    id: "backend-databases",
-    title: "Backend & Databases",
-    icon: Database,
-    color: "#F59E0B",
-    bgColor: "rgba(245, 158, 11, 0.1)",
-    skills: [
-      { name: "Oracle Database (11g, 19c)", level: 90 },
-      { name: "Microsoft SQL Server", level: 85 },
-      { name: "PostgreSQL", level: 85 },
-      { name: "MySQL / MariaDB", level: 90 },
-      { name: "Java Spring Boot (REST APIs)", level: 85 },
-      { name: "Python (FastAPI, Flask, Scripts)", level: 85 },
-      { name: "PHP (Laravel, Legacy Systems)", level: 80 },
-      { name: "WinDev / WLanguage", level: 85 },
-      { name: "Compiere ERP (Java/ZK Framework)", level: 80 },
-      { name: "Power BI & Data Modeling", level: 85 },
-    ],
-  },
-  {
-    id: "frontend-mobile",
-    title: "Frontend & Mobile Development",
-    icon: Smartphone,
-    color: "#A855F7",
-    bgColor: "rgba(168, 85, 247, 0.1)",
-    skills: [
-      { name: "React / TypeScript", level: 85 },
-      { name: "Flutter / Dart (iOS, Android)", level: 85 },
-      { name: "HTML5 / CSS3 / Tailwind CSS", level: 90 },
-      { name: "JavaScript / ES6+", level: 85 },
-      { name: "Responsive & Mobile-First Design", level: 90 },
-      { name: "State Management (Context, Redux)", level: 80 },
-      { name: "REST API Integration", level: 85 },
-      { name: "Electron (Desktop Apps)", level: 75 },
-      { name: "WinDev GUI Development", level: 85 },
-      { name: "UI/UX Prototyping", level: 75 },
-    ],
-  },
-];
+import { TiltCard3D, TiltCard3DFallback } from "@/components/TiltCard3D";
+import { skillCategories } from "@/data/cvData";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export function TechnicalMatrix() {
   const sectionRef = useRef<HTMLElement>(null);
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useGSAP((ctx) => {
     gsap.fromTo(
-      ctx.selector(".matrix-category"),
+      ctx.selector(".matrix-category-wrapper"),
       { y: 40, opacity: 0 },
       {
         y: 0,
@@ -145,8 +71,14 @@ export function TechnicalMatrix() {
 
         {/* Matrix Grid */}
         <div ref={sectionRef} className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map((category, catIndex) => (
-            <MatrixCategory key={category.id} category={category} index={catIndex} />
+          {skillCategories.map((category, catIndex) => (
+            <MatrixCategory
+              key={category.name}
+              category={category}
+              index={catIndex}
+              isMobile={isMobile}
+              prefersReducedMotion={prefersReducedMotion}
+            />
           ))}
         </div>
 
@@ -173,8 +105,24 @@ export function TechnicalMatrix() {
   );
 }
 
-function MatrixCategory({ category, index }: { category: typeof categories[0]; index: number }) {
-  const Icon = category.icon;
+function MatrixCategory({
+  category,
+  index,
+  isMobile,
+  prefersReducedMotion,
+}: {
+  category: typeof skillCategories[0];
+  index: number;
+  isMobile: boolean;
+  prefersReducedMotion: boolean;
+}) {
+  const IconMap: Record<string, typeof Server> = {
+    "Networking & Security": Wifi,
+    "Servers, Linux & DevOps": Server,
+    "Backend & Databases": Database,
+    "Frontend & Mobile Development": Smartphone,
+  };
+  const Icon = IconMap[category.name] || Server;
 
   const getLevelColor = (level: number) => {
     if (level >= 90) return "rgb(var(--primary))";
@@ -188,11 +136,11 @@ function MatrixCategory({ category, index }: { category: typeof categories[0]; i
     return "PROFICIENT";
   };
 
-  return (
+  const cardContent = (
     <Card className="matrix-category glass-card overflow-hidden h-full flex flex-col" style={{ borderLeft: `3px solid ${category.color}` }}>
       <CardHeader className="border-b border-[rgb(var(--border))] pb-4">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: category.bgColor }}>
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${category.color}15` }}>
             <Icon className="w-5 h-5" style={{ color: category.color }} />
           </div>
           <h3 className="font-sans font-semibold text-lg text-[rgb(var(--foreground))]">{category.title}</h3>
@@ -228,15 +176,29 @@ function MatrixCategory({ category, index }: { category: typeof categories[0]; i
                 data-level={skill.level}
               />
             </div>
-            {skill.years && (
+            {skill.description && (
               <p className="font-mono text-[10px] text-[rgb(var(--muted-foreground))] mt-1 text-right">
-                {skill.years}
+                {skill.description}
               </p>
             )}
           </div>
         ))}
       </CardContent>
     </Card>
+  );
+
+  if (isMobile || prefersReducedMotion) {
+    return (
+      <div className="matrix-category-wrapper">
+        <TiltCard3DFallback glowColor={category.color} className="h-full">{cardContent}</TiltCard3DFallback>
+      </div>
+    );
+  }
+
+  return (
+    <div className="matrix-category-wrapper">
+      <TiltCard3D intensity={10} scale={1.01} glowColor={category.color} className="h-full">{cardContent}</TiltCard3D>
+    </div>
   );
 }
 

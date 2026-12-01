@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { Context, Tween } from "gsap";
+import { Context } from "gsap/Context";
 
 gsap.registerPlugin();
 
@@ -23,8 +23,8 @@ export function useGSAP(
   useEffect(() => {
     const element = scope instanceof HTMLElement ? scope : scope?.current ?? document;
 
-    const ctx = gsap.context(() => {
-      const cleanup = callback(ctx);
+    const ctx = gsap.context((self) => {
+      const cleanup = callback(self);
       if (typeof cleanup === "function") {
         cleanupRef.current = cleanup;
       }
