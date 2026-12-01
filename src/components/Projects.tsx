@@ -1,135 +1,216 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
+import { useRef } from "react";
+import { useGSAP } from "@/hooks/useGSAP";
+import { gsap } from "gsap";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Users, Building, Calculator, Package, Settings } from "lucide-react";
+import { ExternalLink, Github, Server, Database, Globe, Shield, Code, Smartphone, Users, Building2, HardDrive, Cpu, Network, Zap, Wifi } from "lucide-react";
+import { GridBackground } from "@/components/GridBackground";
+import { TiltCard3D, TiltCard3DFallback } from "@/components/TiltCard3D";
+import { projects } from "@/data/cvData";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-const Projects = () => {
-  const projects = [
-    {
-      title: "Queue Management System",
-      description: "A comprehensive queue management solution adopted by the local administration for 14 branches in Sétif. Features real-time queue tracking, customer notifications, and administrative dashboards.",
-      icon: <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />,
-      tags: ["Web Development", "Real-time", "Admin Dashboard", "Multi-branch"],
-      impact: "14 branches in Sétif",
-      category: "Enterprise Solution",
-      color: "blue"
-    },
-    {
-      title: "Attendance Registration Application",
-      description: "Advanced attendance tracking system adopted by Sétif University and various private companies. Includes biometric integration, reporting, and automated notifications.",
-      icon: <Building className="h-8 w-8 text-green-600 dark:text-green-400" />,
-      tags: ["Mobile App", "Biometric", "University", "Enterprise"],
-      impact: "University + Private Companies",
-      category: "Educational & Corporate",
-      color: "green"
-    },
-    {
-      title: "Payroll Management Program",
-      description: "Complete payroll management solution with automated calculations, tax compliance, employee self-service portal, and comprehensive reporting capabilities.",
-      icon: <Calculator className="h-8 w-8 text-purple-600 dark:text-purple-400" />,
-      tags: ["Desktop App", "Payroll", "Tax Compliance", "Reporting"],
-      impact: "HR Automation",
-      category: "Business Application",
-      color: "purple"
-    },
-    {
-      title: "Warehouse Management System",
-      description: "Inventory and warehouse management system with barcode scanning, stock tracking, automated reordering, and integration with accounting systems.",
-      icon: <Package className="h-8 w-8 text-orange-600 dark:text-orange-400" />,
-      tags: ["Inventory", "Barcode", "Automation", "Integration"],
-      impact: "Supply Chain Optimization",
-      category: "Logistics Solution",
-      color: "orange"
-    },
-    {
-      title: "ERP System",
-      description: "Enterprise Resource Planning system integrating multiple business processes including finance, HR, inventory, and customer management into a unified platform.",
-      icon: <Settings className="h-8 w-8 text-red-600 dark:text-red-400" />,
-      tags: ["ERP", "Integration", "Finance", "Multi-module"],
-      impact: "Complete Business Solution",
-      category: "Enterprise Platform",
-      color: "red"
-    }
-  ];
+const categoryIcons = {
+  networking: Wifi,
+  servers: Server,
+  backend: Database,
+  frontend: Smartphone,
+  security: Shield,
+};
 
-  const getHoverColors = (color: string) => {
-    const colors = {
-      blue: "hover:border-blue-500/50 hover:shadow-blue-500/20",
-      green: "hover:border-green-500/50 hover:shadow-green-500/20",
-      purple: "hover:border-purple-500/50 hover:shadow-purple-500/20",
-      orange: "hover:border-orange-500/50 hover:shadow-orange-500/20",
-      red: "hover:border-red-500/50 hover:shadow-red-500/20"
-    };
-    return colors[color as keyof typeof colors] || colors.blue;
-  };
+const categoryLabels = {
+  networking: "Networking & Security",
+  servers: "Servers & DevOps",
+  backend: "Backend & Databases",
+  frontend: "Frontend & Mobile",
+  security: "Security & Access",
+};
+
+const categoryGlowColors = {
+  networking: "rgb(var(--primary))",
+  servers: "rgb(var(--emerald))",
+  backend: "rgb(var(--amber))",
+  frontend: "#A855F7",
+  security: "#EF4444",
+};
+
+export function Projects() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+
+  useGSAP((ctx) => {
+    gsap.fromTo(
+      ctx.selector(".project-card-wrapper"),
+      { y: 40, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+          once: true,
+        },
+      }
+    );
+  }, []);
 
   return (
-    <section id="projects" className="py-20 px-4 bg-white dark:bg-gray-900 transition-colors duration-500">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-4xl font-bold text-gray-900 dark:text-white text-center mb-4 animate-fade-in">Featured Projects</h2>
-        <p className="text-gray-600 dark:text-gray-400 text-center mb-16 max-w-2xl mx-auto animate-fade-in opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
-          A showcase of enterprise-level solutions I've developed, adopted by universities, 
-          local administration, and private companies.
-        </p>
-        
-        <div className="grid lg:grid-cols-2 gap-8">
-          {projects.map((project, index) => (
-            <Card 
-              key={index} 
-              className={`bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-500 hover:scale-105 hover:shadow-2xl ${getHoverColors(project.color)} group animate-fade-in opacity-0`}
-              style={{
-                animationDelay: `${0.1 + index * 0.1}s`,
-                animationFillMode: 'forwards'
-              }}
-            >
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="group-hover:scale-110 transition-transform duration-300">
-                      {project.icon}
-                    </span>
-                    <div>
-                      <CardTitle className="text-gray-900 dark:text-white text-xl group-hover:text-gray-700 dark:group-hover:text-gray-100 transition-colors duration-300">{project.title}</CardTitle>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors duration-300">{project.category}</p>
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:scale-110 transition-all duration-300">
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed group-hover:text-gray-800 dark:group-hover:text-gray-200 transition-colors duration-300">{project.description}</p>
-                
-                <div className="mb-4">
-                  <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors duration-300">Impact: </span>
-                  <span className="text-gray-700 dark:text-gray-300 text-sm group-hover:text-gray-800 dark:group-hover:text-gray-200 transition-colors duration-300">{project.impact}</span>
-                </div>
-                
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag, tagIndex) => (
-                    <Badge 
-                      key={tagIndex} 
-                      variant="secondary" 
-                      className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-900 dark:hover:text-white hover:scale-105 transition-all duration-300"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+    <section id="projects" className="relative py-24 md:py-32 overflow-hidden">
+      <GridBackground variant="hybrid" intensity="subtle" />
+      <div className="absolute inset-0 bg-radial-glow pointer-events-none" aria-hidden="true" />
+
+      <div className="section-container relative z-10">
+        {/* Section Header */}
+        <div className="text-center mb-16">
+          <span className="font-mono text-xs text-[rgb(var(--primary))] tracking-wider uppercase mb-3 block">
+            Featured Projects
+          </span>
+          <h2 className="section-title">Engineering Solutions</h2>
+          <p className="section-subtitle mx-auto">
+            Production systems deployed across enterprise, government, and IoT environments.
+            Each project solves real infrastructure challenges at scale.
+          </p>
+        </div>
+
+        {/* Projects Grid - Bento style */}
+        <div ref={sectionRef} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects?.map((project, index) => (
+            <ProjectCard
+              key={index}
+              project={project}
+              index={index}
+              isMobile={isMobile}
+              prefersReducedMotion={prefersReducedMotion}
+            />
           ))}
         </div>
-        
-        <div className="text-center mt-12 animate-fade-in opacity-0 [animation-delay:0.8s] [animation-fill-mode:forwards]">
-          <Button variant="outline" size="lg" className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-400 dark:hover:border-gray-500 hover:scale-105 transition-all duration-300 hover:shadow-lg">
-            View All Projects
+
+        {/* View All */}
+        <div className="text-center mt-12">
+          <Button variant="outline" size="lg" className="btn-secondary">
+            <Github className="w-4 h-4" />
+            View on GitHub
           </Button>
         </div>
       </div>
     </section>
   );
-};
+}
+
+function ProjectCard({
+  project,
+  index,
+  isMobile,
+  prefersReducedMotion,
+}: {
+  project: typeof projects[0];
+  index: number;
+  isMobile: boolean;
+  prefersReducedMotion: boolean;
+}) {
+  const CategoryIcon = categoryIcons[project.category] || Server;
+  const glowColor = categoryGlowColors[project.category] || "rgb(var(--primary))";
+  const isFeatured = project.featured;
+
+  const cardContent = (
+    <div className="h-full">
+      {/* Header */}
+      <div className="mb-4">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2">
+            <CategoryIcon className="w-5 h-5" style={{ color: glowColor }} />
+            <span className="font-mono text-xs px-2 py-0.5 rounded" style={{ color: glowColor, backgroundColor: `${glowColor}15` }}>
+              {categoryLabels[project.category as keyof typeof categoryLabels] || project.category}
+            </span>
+          </div>
+          {isFeatured && (
+            <span className="font-mono text-[10px] px-2 py-0.5 rounded flex items-center gap-1" style={{ color: "rgb(var(--amber))", backgroundColor: "rgb(var(--amber))/10" }}>
+              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse-emerald" />
+              FEATURED
+            </span>
+          )}
+        </div>
+        <h3 className="font-sans font-semibold text-lg text-[rgb(var(--foreground))] leading-snug mb-3">
+          {project.title}
+        </h3>
+      </div>
+
+      {/* Content */}
+      <div className="space-y-4">
+        {/* Problem */}
+        <div>
+          <p className="font-mono text-xs text-[rgb(var(--muted-foreground))] uppercase tracking-wider mb-1">Problem</p>
+          <p className="text-[rgb(var(--foreground))] text-sm leading-relaxed">{project.problem}</p>
+        </div>
+
+        {/* Architecture */}
+        <div>
+          <p className="font-mono text-xs text-[rgb(var(--muted-foreground))] uppercase tracking-wider mb-1">Architecture</p>
+          <p className="text-[rgb(var(--muted-foreground))] text-sm leading-relaxed">{project.architecture}</p>
+        </div>
+
+        {/* Stack */}
+        <div>
+          <p className="font-mono text-xs text-[rgb(var(--muted-foreground))] uppercase tracking-wider mb-2">Stack</p>
+          <div className="flex flex-wrap gap-1.5">
+            {project.stack?.map((tech, i) => (
+              <Badge
+                key={i}
+                variant="outline"
+                className="border-[rgb(var(--border))] text-[rgb(var(--muted-foreground))] hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] transition-colors text-[11px] font-mono px-2 py-1"
+              >
+                {tech}
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="pt-2 border-t border-[rgb(var(--border))]">
+          <p className="font-mono text-xs text-[rgb(var(--muted-foreground))] uppercase tracking-wider mb-1">Description</p>
+          <p className="text-[rgb(var(--emerald))] font-mono text-sm">{project.description}</p>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="mt-4 pt-4 border-t border-[rgb(var(--border))] flex items-center justify-between">
+        <span className="font-mono text-xs text-[rgb(var(--muted-foreground))]">
+          {project.featured ? "Featured project" : "Project"}
+        </span>
+        <div className="flex items-center gap-2">
+          <a
+            href="https://github.com/boulaoudja-mohamed"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 rounded-lg text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] hover:bg-[rgb(var(--secondary))] transition-colors"
+            aria-label="View GitHub profile"
+          >
+            <Github className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (isMobile || prefersReducedMotion) {
+    return (
+      <div className="project-card-wrapper">
+        <TiltCard3DFallback glowColor={glowColor} className="h-full">{cardContent}</TiltCard3DFallback>
+      </div>
+    );
+  }
+
+  return (
+    <div className="project-card-wrapper">
+      <TiltCard3D intensity={12} scale={1.015} glowColor={glowColor} className="h-full">{cardContent}</TiltCard3D>
+    </div>
+  );
+}
 
 export default Projects;
