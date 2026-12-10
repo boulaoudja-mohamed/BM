@@ -1,0 +1,21 @@
+{
+  "name": "Boulaoudja Mohamed — IT Manager & Full-Stack Engineer",
+  "short_name": "BM Portfolio",
+  "description": "IT Manager leading multi-site enterprise infrastructure, ERP systems, and custom software delivery. Open to international relocation.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>BM</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "developer"],
+  "lang": "en",
+  "dir": "ltr"
+}

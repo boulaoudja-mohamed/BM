@@ -1,132 +1,82 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useCallback } from "react";
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface UseLenisOptions {
-  smooth?: boolean;
-  lerp?: number;
-  duration?: number;
-  easing?: (t: number) => number;
-  direction?: "vertical" | "horizontal";
-  gestureDirection?: "vertical" | "horizontal";
-  smoothTouch?: boolean;
-  touchMultiplier?: number;
-  infinite?: boolean;
-  wheelMultiplier?: number;
-  autoRaf?: boolean;
-  anchorType?: "start" | "center" | "end" | "nearest";
-}
-
-let lenisInstance: Lenis | null = null;
-
-export function useLenis(options: UseLenisOptions = {}) {
-  const lenisRef = useRef<Lenis | null>(null);
-  const rafIdRef = useRef<number>();
-
+export function useLenis() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      lenisInstance = null;
-      return;
-    }
-
-    if (lenisInstance) {
-      lenisRef.current = lenisInstance;
-      return;
-    }
-
-    const lenis = new Lenis({
-      smooth: options.smooth ?? true,
-      lerp: options.lerp ?? 0.08,
-      duration: options.duration ?? 1.2,
-      easing: options.easing ?? ((t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))),
-      direction: options.direction ?? "vertical",
-      gestureDirection: options.gestureDirection ?? "vertical",
-      smoothTouch: options.smoothTouch ?? false,
-      touchMultiplier: options.touchMultiplier ?? 2,
-      infinite: options.infinite ?? false,
-      wheelMultiplier: options.wheelMultiplier ?? 1,
-      autoRaf: false,
-      anchorType: options.anchorType ?? "start",
-    });
-
-    lenisInstance = lenis;
-    lenisRef.current = lenis;
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafIdRef.current = requestAnimationFrame(raf);
-    };
-
-    rafIdRef.current = requestAnimationFrame(raf);
+    // Use native smooth scrolling - no Lenis
+    document.documentElement.style.scrollBehavior = "smooth";
 
     return () => {
-      if (rafIdRef.current) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      lenis.destroy();
-      lenisInstance = null;
-      gsap.ticker.remove((time) => lenis.raf(time * 1000));
+      document.documentElement.style.scrollBehavior = "auto";
     };
-  }, [
-    options.smooth,
-    options.lerp,
-    options.duration,
-    options.direction,
-    options.gestureDirection,
-    options.smoothTouch,
-    options.touchMultiplier,
-    options.infinite,
-    options.wheelMultiplier,
-    options.anchorType,
-  ]);
+  }, []);
 
-  return lenisRef.current;
+  const scrollTo = useCallback((target: string | HTMLElement, options?: { offset?: number; immediate?: boolean }) => {
+    const element = typeof target === "string" ? document.querySelector(target) : target;
+    if (!element) return;
+
+    const offset = options?.offset ?? 0;
+    const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+    const offsetPosition = elementPosition - offset;
+
+    if (options?.immediate) {
+      window.scrollTo(0, offsetPosition);
+    } else {
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }
+  }, []);
+
+  const stop = useCallback(() => {
+    // No-op for native scrolling
+  }, []);
+
+  const start = useCallback(() => {
+    // No-op for native scrolling
+  }, []);
+
+  return {
+    lenis: null,
+    scrollTo,
+    stop,
+    start,
+  };
 }
 
+// Keep the exported functions for compatibility but make them no-ops
 export function getLenis() {
-  return lenisInstance;
+  return null;
 }
 
 export function scrollTo(target: string | HTMLElement | number, options?: { offset?: number; duration?: number; easing?: (t: number) => number; onComplete?: () => void }) {
-  if (!lenisInstance) return;
-
-  if (typeof target === "string") {
-    const element = document.querySelector(target);
-    if (element) {
-      lenisInstance.scrollTo(element, options);
-    }
-  } else if (target instanceof HTMLElement) {
-    lenisInstance.scrollTo(target, options);
-  } else if (typeof target === "number") {
-    lenisInstance.scrollTo(target, options);
+  const element = typeof target === "string" ? document.querySelector(target) : target instanceof HTMLElement ? target : null;
+  if (!element && typeof target === "number") {
+    window.scrollTo({ top: target, behavior: "smooth" });
+    return;
   }
+  if (!element) return;
+
+  const offset = options?.offset ?? 0;
+  const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+  const offsetPosition = elementPosition - offset;
+
+  window.scrollTo({
+    top: offsetPosition,
+    behavior: "smooth",
+  });
 }
 
 export function stopLenis() {
-  if (lenisInstance) {
-    lenisInstance.stop();
-  }
+  // No-op
 }
 
 export function startLenis() {
-  if (lenisInstance) {
-    lenisInstance.start();
-  }
+  // No-op
 }
+
+export default useLenis;

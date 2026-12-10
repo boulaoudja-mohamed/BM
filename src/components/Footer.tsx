@@ -1,16 +1,12 @@
 "use client";
 
-import { Github, Linkedin, Mail, MessageCircle, Heart } from "lucide-react";
-import { GridBackground } from "@/components/GridBackground";
+import { Github, Linkedin, Mail, MessageCircle } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="relative py-12 border-t border-[rgb(var(--border))]">
-      <GridBackground variant="dots" intensity="subtle" />
-      <div className="absolute inset-0 bg-radial-glow pointer-events-none" aria-hidden="true" />
-
       <div className="section-container relative z-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Left - Copyright */}
@@ -23,7 +19,7 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Center - Social Links */}
+          {/* Right - Social Links */}
           <div className="flex items-center gap-6">
             <a
               href="https://github.com/boulaoudja-mohamed"
@@ -59,15 +55,6 @@ export function Footer() {
             >
               <MessageCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
             </a>
-          </div>
-
-          {/* Right - Made with */}
-          <div className="text-center md:text-right">
-            <p className="font-sans text-sm text-[rgb(var(--muted-foreground))] flex items-center justify-center md:justify-end gap-1">
-              Crafted with
-              <Heart className="w-4 h-4 text-red-500" aria-hidden="true" />
-              React · GSAP · Lenis · Tailwind
-            </p>
           </div>
         </div>
       </div>
